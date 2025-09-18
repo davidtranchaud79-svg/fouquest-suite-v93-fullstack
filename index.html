@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fouques’t Suite — v9.3</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#5A0D0D">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<nav>
+  <div class="container">
+    <div class="nav-left">
+      <a href="#home" class="nav-link active" data-i18n="accueil">Accueil</a>
+      <a href="#pertes" class="nav-link" data-i18n="pertes">Pertes</a>
+      <a href="#journalier" class="nav-link" data-i18n="journalier">Journalier</a>
+      <a href="#mensuel" class="nav-link" data-i18n="mensuel">Inventaire Mensuel</a>
+      <a href="#recettes" class="nav-link" data-i18n="recettes">Recettes</a>
+      <a href="#rapports" class="nav-link" data-i18n="rapports">Rapports</a>
+    </div>
+    <div class="nav-right">
+      <button class="btn outline" id="btnSettings" data-i18n="config">⚙️ Config</button>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+  <section id="home" class="view">
+    <h1>Fouques’t Suite v9.3</h1>
+    <p class="muted" data-i18n="pwa_subtitle">PWA connectée à Google Apps Script & Google Sheets.</p>
+    <div class="kpi" id="kpiBoxes">
+      <div class="box"><div class="muted" data-i18n="kpi_pertes">Pertes 7j (kg)</div><div id="kpiPertes" class="kpiVal">–</div></div>
+      <div class="box"><div class="muted" data-i18n="kpi_stock">Valeur de stock</div><div id="kpiStock" class="kpiVal">–</div></div>
+      <div class="box"><div class="muted" data-i18n="kpi_mensuel">% Avancement mensuel</div><div id="kpiMensuel" class="kpiVal">–</div></div>
+      <div class="box"><div class="muted" data-i18n="kpi_top">Top produit perdu</div><div id="kpiTop" class="kpiVal small">–</div></div>
+    </div>
+    <div class="muted" id="whoamiBox">Utilisateur : – | Rôle : –</div>
+    <div style="height:220px;margin-top:16px;"><canvas id="chartPertes"></canvas></div>
+  </section>
+
+  <section id="pertes" class="view hidden">
+    <h2 data-i18n="decl_perte">Déclarer une perte</h2>
+    <div class="card">
+      <div class="row">
+        <div class="col2"><label data-i18n="produit">Produit</label><input id="perteProduit" placeholder="Saumon frais"></div>
+        <div class="col1"><label data-i18n="quantite">Quantité</label><input id="perteQte" type="number" step="0.001" placeholder="0.00"></div>
+        <div class="col1"><label data-i18n="unite">Unité</label><select id="perteUnite"><option value="">—</option><option value="kg">kg</option><option value="l">l</option><option value="pcs">pcs</option></select></div>
+      </div>
+      <div class="row">
+        <div class="col1"><label data-i18n="motif">Motif</label><input id="perteMotif" placeholder="Surcuisson"></div>
+        <div class="col1"><label data-i18n="zone">Zone</label><select id="perteZone"></select></div>
+      </div>
+      <div class="row">
+        <div class="col1"><button class="btn" id="btnPerte" data-i18n="enregistrer">Enregistrer</button></div>
+        <div class="col1 right"><span id="perteStatus" class="muted"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="journalier" class="view hidden">
+    <h2 data-i18n="mvt_journalier">Mouvements journaliers</h2>
+    <div class="card">
+      <div class="row">
+        <div class="col2"><label data-i18n="modele_mvt">Modèle de mouvement</label><select id="tmplSelect"></select></div>
+        <div class="col1"><label data-i18n="quantite">Quantité</label><input id="journalierQte" type="number" step="0.001" placeholder="0.00"></div>
+      </div>
+      <div class="row">
+        <div class="col1"><button class="btn" id="btnJournalier" data-i18n="enregistrer">Enregistrer</button></div>
+        <div class="col1 right"><span id="journalierStatus" class="muted"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="mensuel" class="view hidden">
+    <h2 data-i18n="inv_mensuel">Inventaire mensuel</h2>
+    <div class="card">
+      <div class="row">
+        <div class="col1"><label data-i18n="mois">Mois (AAAA-MM)</label><input id="mensuelPeriode" placeholder="2025-09"></div>
+        <div class="col1"><label data-i18n="zone">Zone</label><select id="mensuelZone"></select></div>
+      </div>
+      <div class="row">
+        <div class="col2"><label data-i18n="produit">Produit</label><input id="invProd" placeholder="Beurre doux"></div>
+        <div class="col1"><label data-i18n="unite">Unité</label><select id="invUnite"><option value="kg">kg</option><option value="l">l</option><option value="pcs">pcs</option></select></div>
+        <div class="col1"><label data-i18n="quantite">Quantité</label><input id="invQte" type="number" step="0.001" placeholder="0.00"></div>
+        <div class="col1"><label data-i18n="prix">Prix (optionnel)</label><input id="invPrix" type="number" step="0.01" placeholder="0.00"></div>
+      </div>
+      <div class="row">
+        <div class="col1">
+          <button class="btn" id="btnInvAdd" data-i18n="ajouter_ligne">Ajouter la ligne</button>
+          <button class="btn outline" id="btnInvValider" data-i18n="valider_zone">Valider zone</button>
+        </div>
+        <div class="col1 right"><span id="mensuelStatus" class="muted"></span></div>
+      </div>
+      <div style="margin-top:10px">
+        <h3 data-i18n="lignes_enreg">Lignes enregistrées</h3>
+        <div id="invList" class="muted">—</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="recettes" class="view hidden">
+    <h2 data-i18n="recettes">Recettes</h2>
+    <div class="card">
+      <div class="row">
+        <div class="col1"><label data-i18n="categorie">Catégorie</label><select id="recetteCat"></select></div>
+        <div class="col2"><label data-i18n="recette">Recette</label><select id="recetteSelect"></select></div>
+        <div class="col1"><label data-i18n="portions">Portions (x)</label><input id="recetteMult" type="number" min="1" value="1"></div>
+      </div>
+      <div class="row">
+        <div class="col2"><label data-i18n="rechercher">Rechercher</label><input id="recetteSearch" placeholder="Nom, catégorie, allergènes…"></div>
+      </div>
+      <div id="recetteDetail" style="margin-top:14px"></div>
+    </div>
+  </section>
+
+  <section id="rapports" class="view hidden">
+    <h2 data-i18n="rapports">Rapports</h2>
+    <div class="card">
+      <div class="row">
+        <div class="col1"><label data-i18n="periode">Période (AAAA-MM)</label><input id="rPeriode" placeholder="2025-09"></div>
+        <div class="col1"><label data-i18n="type">Type</label><select id="rType"><option value="pdf_mensuel">PDF mensuel</option><option value="excel_complet">Excel complet</option></select></div>
+      </div>
+      <div class="row">
+        <div class="col1"><button class="btn" id="btnRapport" data-i18n="generer">Générer</button></div>
+        <div class="col1 right"><span id="rapportStatus" class="muted"></span></div>
+      </div>
+      <div id="rapportLink" class="hidden"><a id="rapportA" href="#" target="_blank" class="btn outline" data-i18n="ouvrir_rapport">Ouvrir le rapport</a></div>
+    </div>
+  </section>
+
+  <div class="footer">© Fouques’t Suite — PWA v9.3</div>
+</div>
+
+<div id="settingsModal" class="hidden overlay">
+  <div class="modal">
+    <h3 data-i18n="config">Configuration</h3>
+    <p class="muted" data-i18n="cfg_hint">Colle l’URL Apps Script (Web App /exec) et la clé API si activée.</p>
+    <label>API Base URL</label><input id="cfgUrl" placeholder="https://script.google.com/macros/s/XXX/exec">
+    <label style="margin-top:8px;">API Key</label><input id="cfgKey" placeholder="FQK-XXXX-...">
+    <label style="margin-top:8px;" data-i18n="langue">Langue</label>
+    <select id="cfgLang"><option value="fr">Français</option><option value="en">English</option><option value="it">Italiano</option></select>
+    <div class="row">
+      <div class="col1"><button class="btn outline" id="btnCfgCancel" data-i18n="annuler">Annuler</button></div>
+      <div class="col1 right"><button class="btn" id="btnCfgSave" data-i18n="tester_enregistrer">Tester & Enregistrer</button></div>
+    </div>
+    <div id="cfgMsg" class="muted"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
